@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Image Gallery — Amina Maqsood</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0A0F1E;
+      --card: #111827;
+      --border: #1E2A3A;
+      --blue: #3A86C8;
+      --accent: #60A5FA;
+      --purple: #818CF8;
+      --white: #F1F5F9;
+      --gray: #94A3B8;
+      --dim: #64748B;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--white);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      background-image:
+        radial-gradient(ellipse 60% 40% at 50% 0%, rgba(58,134,200,0.08) 0%, transparent 70%),
+        linear-gradient(rgba(58,134,200,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(58,134,200,0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 60px 60px, 60px 60px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    .logo {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    .logo span { color: var(--purple); }
+    .header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+    .header p {
+      font-size: 0.82rem;
+      color: var(--dim);
+    }
+
+    /* Filter buttons */
+    .filters {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+    .filter-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--gray);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.8rem;
+      padding: 0.4rem 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    /* Gallery grid */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .gallery-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      aspect-ratio: 4/3;
+      background: var(--card);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .gallery-item:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(58,134,200,0.2);
+      border-color: rgba(96,165,250,0.4);
+    }
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .gallery-item:hover img { transform: scale(1.06); }
+
+    /* Overlay on hover */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(10,15,30,0.85) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      display: flex;
+      align-items: flex-end;
+      padding: 1rem;
+    }
+    .gallery-item:hover .overlay { opacity: 1; }
+    .overlay-text h3 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+    .overlay-text p {
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-top: 0.2rem;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.95);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      backdrop-filter: blur(8px);
+    }
+    .lightbox.active { display: flex; }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 860px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .lightbox-img {
+      width: 100%;
+      max-height: 75vh;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6);
+    }
+
+    .lightbox-info {
+      margin-top: 1rem;
+    }
+    .lightbox-info h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+    .lightbox-info p {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-top: 0.2rem;
+    }
+    .lightbox-counter {
+      font-family: 'Fira Code', monospace;
+      font-size: 0.75rem;
+      color: var(--dim);
+      margin-top: 0.4rem;
+    }
+
+    /* Nav buttons */
+    .lb-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(17,24,39,0.8);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      color: var(--white);
+      width: 44px;
+      height: 44px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      backdrop-filter: blur(4px);
+    }
+    .lb-btn:hover { background: var(--blue); border-color: var(--accent); }
+    .lb-prev { left: -56px; }
+    .lb-next { right: -56px; }
+
+    /* Close button */
+    .lb-close {
+      position: absolute;
+      top: -48px;
+      right: 0;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--gray);
+      padding: 0.3rem 0.7rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Fira Code', monospace;
+    }
+    .lb-close:hover { border-color: var(--accent); color: var(--white); }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 3rem;
+      font-size: 0.73rem;
+      color: var(--dim);
+    }
+    .footer span { color: var(--accent); }
+
+    /* Hidden items */
+    .gallery-item.hidden { display: none; }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .gallery { grid-template-columns: repeat(2, 1fr); gap: 0.6rem; }
+      .lb-prev { left: -10px; }
+      .lb-next { right: -10px; }
+      .lb-btn { width: 36px; height: 36px; font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">amina<span>.dev</span></div>
+    <h1>Image Gallery</h1>
+    <p>CodeAlpha Internship — Frontend Task 1</p>
+  </div>
+
+  <!-- Filter Buttons -->
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterGallery('all', this)">All</button>
+    <button class="filter-btn" onclick="filterGallery('nature', this)">Nature</button>
+    <button class="filter-btn" onclick="filterGallery('city', this)">City</button>
+    <button class="filter-btn" onclick="filterGallery('architecture', this)">Architecture</button>
+    <button class="filter-btn" onclick="filterGallery('abstract', this)">Abstract</button>
+  </div>
+
+  <!-- Gallery Grid -->
+  <div class="gallery" id="gallery">
+
+    <div class="gallery-item" data-category="nature" data-index="0" onclick="openLightbox(0)">
+      <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80" alt="Mountain Lake"/>
+      <div class="overlay"><div class="overlay-text"><h3>Mountain Lake</h3><p>Nature</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="city" data-index="1" onclick="openLightbox(1)">
+      <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&q=80" alt="City Lights"/>
+      <div class="overlay"><div class="overlay-text"><h3>City Lights</h3><p>City</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="architecture" data-index="2" onclick="openLightbox(2)">
+      <img src="https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=600&q=80" alt="Modern Architecture"/>
+      <div class="overlay"><div class="overlay-text"><h3>Modern Architecture</h3><p>Architecture</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="nature" data-index="3" onclick="openLightbox(3)">
+      <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600&q=80" alt="Forest Path"/>
+      <div class="overlay"><div class="overlay-text"><h3>Forest Path</h3><p>Nature</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="abstract" data-index="4" onclick="openLightbox(4)">
+      <img src="https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=600&q=80" alt="Abstract Colors"/>
+      <div class="overlay"><div class="overlay-text"><h3>Abstract Colors</h3><p>Abstract</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="city" data-index="5" onclick="openLightbox(5)">
+      <img src="https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=600&q=80" alt="Night City"/>
+      <div class="overlay"><div class="overlay-text"><h3>Night City</h3><p>City</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="nature" data-index="6" onclick="openLightbox(6)">
+      <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=600&q=80" alt="Golden Sunset"/>
+      <div class="overlay"><div class="overlay-text"><h3>Golden Sunset</h3><p>Nature</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="architecture" data-index="7" onclick="openLightbox(7)">
+      <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=600&q=80" alt="Glass Building"/>
+      <div class="overlay"><div class="overlay-text"><h3>Glass Building</h3><p>Architecture</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="abstract" data-index="8" onclick="openLightbox(8)">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80" alt="Abstract Waves"/>
+      <div class="overlay"><div class="overlay-text"><h3>Abstract Waves</h3><p>Abstract</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="city" data-index="9" onclick="openLightbox(9)">
+      <img src="https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=600&q=80" alt="Urban Street"/>
+      <div class="overlay"><div class="overlay-text"><h3>Urban Street</h3><p>City</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="nature" data-index="10" onclick="openLightbox(10)">
+      <img src="https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=80" alt="Ocean View"/>
+      <div class="overlay"><div class="overlay-text"><h3>Ocean View</h3><p>Nature</p></div></div>
+    </div>
+
+    <div class="gallery-item" data-category="architecture" data-index="11" onclick="openLightbox(11)">
+      <img src="https://images.unsplash.com/photo-1493246318656-5bfd4cfb29b8?w=600&q=80" alt="Stone Bridge"/>
+      <div class="overlay"><div class="overlay-text"><h3>Stone Bridge</h3><p>Architecture</p></div></div>
+    </div>
+
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" id="lightbox" onclick="closeLightboxOutside(event)">
+    <div class="lightbox-content">
+      <button class="lb-close" onclick="closeLightbox()">✕ close</button>
+      <button class="lb-btn lb-prev" onclick="navigate(-1)">‹</button>
+      <img class="lightbox-img" id="lb-img" src="" alt=""/>
+      <button class="lb-btn lb-next" onclick="navigate(1)">›</button>
+      <div class="lightbox-info">
+        <h3 id="lb-title"></h3>
+        <p id="lb-category"></p>
+        <div class="lightbox-counter" id="lb-counter"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">built by <span>Amina Maqsood</span> — 2025</div>
+
+<script>
+  // All images data
+  const images = [
+    { src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=90", title: "Mountain Lake", category: "Nature" },
+    { src: "https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1200&q=90", title: "City Lights", category: "City" },
+    { src: "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?w=1200&q=90", title: "Modern Architecture", category: "Architecture" },
+    { src: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1200&q=90", title: "Forest Path", category: "Nature" },
+    { src: "https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=1200&q=90", title: "Abstract Colors", category: "Abstract" },
+    { src: "https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=1200&q=90", title: "Night City", category: "City" },
+    { src: "https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1200&q=90", title: "Golden Sunset", category: "Nature" },
+    { src: "https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1200&q=90", title: "Glass Building", category: "Architecture" },
+    { src: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1200&q=90", title: "Abstract Waves", category: "Abstract" },
+    { src: "https://images.unsplash.com/photo-1480714378408-67cf0d13bc1b?w=1200&q=90", title: "Urban Street", category: "City" },
+    { src: "https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1200&q=90", title: "Ocean View", category: "Nature" },
+    { src: "https://images.unsplash.com/photo-1493246318656-5bfd4cfb29b8?w=1200&q=90", title: "Stone Bridge", category: "Architecture" },
+  ];
+
+  let currentIndex = 0;
+  let visibleIndices = images.map((_, i) => i); // all visible by default
+
+  // Open lightbox
+  function openLightbox(index) {
+    currentIndex = visibleIndices.indexOf(index);
+    if (currentIndex === -1) currentIndex = 0;
+    showImage();
+    document.getElementById("lightbox").classList.add("active");
+    document.body.style.overflow = "hidden";
+  }
+
+  // Show current image in lightbox
+  function showImage() {
+    const idx = visibleIndices[currentIndex];
+    const img = images[idx];
+    document.getElementById("lb-img").src = img.src;
+    document.getElementById("lb-title").textContent = img.title;
+    document.getElementById("lb-category").textContent = img.category;
+    document.getElementById("lb-counter").textContent =
+      (currentIndex + 1) + " / " + visibleIndices.length;
+  }
+
+  // Navigate prev/next
+  function navigate(dir) {
+    currentIndex = (currentIndex + dir + visibleIndices.length) % visibleIndices.length;
+    showImage();
+  }
+
+  // Close lightbox
+  function closeLightbox() {
+    document.getElementById("lightbox").classList.remove("active");
+    document.body.style.overflow = "";
+  }
+
+  // Close when clicking outside image
+  function closeLightboxOutside(e) {
+    if (e.target.id === "lightbox") closeLightbox();
+  }
+
+  // Keyboard navigation
+  document.addEventListener("keydown", (e) => {
+    if (!document.getElementById("lightbox").classList.contains("active")) return;
+    if (e.key === "ArrowRight") navigate(1);
+    if (e.key === "ArrowLeft") navigate(-1);
+    if (e.key === "Escape") closeLightbox();
+  });
+
+  // Filter gallery by category
+  function filterGallery(category, btn) {
+    // Update active button
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    // Show/hide items
+    const items = document.querySelectorAll(".gallery-item");
+    visibleIndices = [];
+
+    items.forEach((item) => {
+      const cat = item.dataset.category;
+      const idx = parseInt(item.dataset.index);
+      if (category === "all" || cat === category) {
+        item.classList.remove("hidden");
+        visibleIndices.push(idx);
+      } else {
+        item.classList.add("hidden");
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
